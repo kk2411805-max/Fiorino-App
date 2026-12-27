@@ -1,4 +1,4 @@
-package com.kadir.fiorinocockpit
+package com.kadir.fiorinocockpit.car
 
 import android.content.Intent
 import android.net.Uri
