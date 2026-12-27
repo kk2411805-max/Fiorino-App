@@ -25,20 +25,32 @@ class FiorinoCarAppService : CarAppService() {
 private class CockpitCarScreen(carContext: CarContext) : Screen(carContext) {
 
     private fun openMaps() {
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:mode=d")).apply {
+        val navIntent = Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=Elazig+Sehir+Merkezi&mode=d")).apply {
             setPackage("com.google.android.apps.maps")
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
-        runCatching { carContext.startCarApp(intent) }
+        runCatching { carContext.startCarApp(navIntent) }
+            .onFailure {
+                val fallback = Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=Elazig+Sehir+Merkezi")).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                runCatching { carContext.startActivity(fallback) }
+            }
     }
 
     private fun openYouTubeMusic() {
-        val intent = carContext.packageManager
-            .getLaunchIntentForPackage("com.google.android.apps.youtube.music")
-            ?.apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
-        if (intent != null) {
-            runCatching { carContext.startActivity(intent) }
+        val pm = carContext.packageManager
+        val musicIntent = pm.getLaunchIntentForPackage("com.google.android.apps.youtube.music")?.apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
+        if (musicIntent != null) {
+            runCatching { carContext.startActivity(musicIntent) }
+            return
+        }
+        val webIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://music.youtube.com")).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        runCatching { carContext.startActivity(webIntent) }
     }
 
     override fun onGetTemplate(): Template {
@@ -56,7 +68,7 @@ private class CockpitCarScreen(carContext: CarContext) : Screen(carContext) {
             .addRow(
                 Row.Builder()
                     .setTitle("Navigasyon")
-                    .addText("Google Haritalar ile rota başlat")
+                    .addText("Elazığ Şehir Merkezi • Rota başlat")
                     .build()
             )
             .addRow(
